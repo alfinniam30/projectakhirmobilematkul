@@ -19,9 +19,9 @@ class _ConversionPageState extends State<ConversionPage> {
 
   final Map<String, double> ratesToIdr = {
     'IDR': 1,
-    'USD': 16000,
-    'EUR': 17300,
-    'JPY': 105,
+    'USD': 17698,
+    'EUR': 20540,
+    'JPY': 111,
   };
 
   final Map<String, int> timeOffsets = {

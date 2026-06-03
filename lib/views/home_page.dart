@@ -37,12 +37,14 @@ class _HomePageState extends State<HomePage> {
     'parangtritis': 'assets/parangtritis.jpg',
     'hutan': 'assets/hutan.jpg',
     'gembira': 'assets/gembira.jpg',
+    'taman sari': 'assets/tamansari.jpg',
   };
 
   @override
   void initState() {
     super.initState();
-    loadWisata();
+
+    loadAllWisata();
 
     sensorService.startShakeDetection(
       onShake: showRandomRecommendation,
@@ -70,6 +72,46 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       wisataList = data;
     });
+  }
+
+  Future<void> loadAllWisata() async {
+    setState(() {
+      loadingApi = true;
+    });
+
+    try {
+      final localData = await wisataService.getWisata(
+        keyword: searchController.text.trim(),
+        category: 'Semua',
+      );
+
+      final apiData = await apiService.getWisataAPI();
+
+      if (!mounted) return;
+
+      setState(() {
+        apiWisataList = apiData;
+
+        wisataList = [
+          ...localData,
+          ...apiData,
+        ];
+
+        loadingApi = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        loadingApi = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal mengambil data wisata'),
+        ),
+      );
+    }
   }
 
   Future<void> loadFromAPI() async {
@@ -237,16 +279,20 @@ class _HomePageState extends State<HomePage> {
             child: TextField(
               controller: searchController,
               onChanged: (value) {
-                if (selectedCategory == 'API') {
+                if (selectedCategory == 'Semua') {
+                  loadAllWisata();
+                } else if (selectedCategory == 'API') {
                   searchApiData(value);
                 } else {
                   loadWisata();
                 }
               },
-              decoration: const InputDecoration(
-                labelText: 'Cari tempat wisata',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: 'Cari wisata...',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -257,33 +303,33 @@ class _HomePageState extends State<HomePage> {
             height: 45,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: categories.length,
               itemBuilder: (context, index) {
                 final category = categories[index];
-                final selected = selectedCategory == category;
 
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
                     label: Text(category),
-                    selected: selected,
-                    onSelected: (_) {
+                    selected: selectedCategory == category,
+                    onSelected: (_) async {
                       setState(() {
                         selectedCategory = category;
-                        searchController.clear();
                       });
 
-                      if (category == 'API') {
+                      if (category == 'Semua') {
+                        await loadAllWisata();
+                      } else if (category == 'API') {
                         if (apiWisataList.isEmpty) {
-                          loadFromAPI();
+                          await loadFromAPI();
                         } else {
                           setState(() {
                             wisataList = apiWisataList;
                           });
                         }
                       } else {
-                        loadWisata();
+                        await loadWisata();
                       }
                     },
                   ),
@@ -354,7 +400,10 @@ class _HomePageState extends State<HomePage> {
                               ),
                               const Padding(
                                 padding: EdgeInsets.only(right: 12),
-                                child: Icon(Icons.arrow_forward_ios, size: 16),
+                                child: Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 16,
+                                ),
                               ),
                             ],
                           ),

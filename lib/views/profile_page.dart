@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/wisata_service.dart';
 import 'login_page.dart';
+import '../services/notification_service.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -14,6 +15,7 @@ class _ProfilePageState extends State<ProfilePage> {
   final AuthService authService = AuthService();
   final WisataService wisataService = WisataService();
   final feedbackController = TextEditingController();
+  List<String> feedbackList = [];
 
   String username = '-';
   int point = 0;
@@ -45,12 +47,18 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   String getStatus(int level) {
-    if (level >= 5) return 'Master Petualang';
-    if (level >= 3) return 'Penjelajah Aktif';
+    if (level >= 20) return 'Legenda Wisata';
+    if (level >= 15) return 'Sultan Traveling';
+    if (level >= 10) return 'Master Petualang';
+    if (level >= 5) return 'Penjelajah Aktif';
     return 'Penjelajah Pemula';
   }
 
   Future<void> logout() async {
+
+    await NotificationService.instance
+      .showLogoutNotification('Sudahkah bermain game?');
+
     await authService.logout();
 
     if (!mounted) return;
@@ -61,20 +69,30 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  void saveFeedback() {
-    if (feedbackController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Saran dan kesan belum diisi')),
-      );
-      return;
-    }
-
+void saveFeedback() {
+  if (feedbackController.text.trim().isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saran dan kesan berhasil disimpan')),
+      const SnackBar(
+        content: Text('Saran dan kesan belum diisi'),
+      ),
     );
-
-    feedbackController.clear();
+    return;
   }
+
+  setState(() {
+    feedbackList.add(feedbackController.text);
+  });
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text(
+        'Saran dan kesan berhasil disimpan',
+      ),
+    ),
+  );
+
+  feedbackController.clear();
+}
 
   @override
   void dispose() {
@@ -95,9 +113,19 @@ class _ProfilePageState extends State<ProfilePage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const CircleAvatar(
-              radius: 55,
-              child: Icon(Icons.person, size: 60),
+            Center(
+              child: Container(
+                width: 110,
+                height: 110,
+                clipBehavior: Clip.antiAlias,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(
+                  'assets/profile.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
             ),
 
             const SizedBox(height: 16),
@@ -216,6 +244,46 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: const Icon(Icons.save),
               label: const Text('Simpan Saran dan Kesan'),
             ),
+
+              const SizedBox(height: 24),
+
+              const Text(
+                'Daftar Saran & Kesan',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              if (feedbackList.isEmpty)
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'Belum ada saran & kesan',
+                    ),
+                  ),
+                ),
+
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: feedbackList.length,
+
+                itemBuilder: (context, index) {
+                  return Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.feedback),
+
+                      title: Text(
+                        feedbackList[index],
+                      ),
+                    ),
+                  );
+                },
+              ),
 
             const SizedBox(height: 24),
 

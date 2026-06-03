@@ -3,6 +3,7 @@ import '../services/auth_service.dart';
 import '../services/biometric_service.dart';
 import 'main_page.dart';
 import 'register_page.dart';
+import '../services/notification_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -18,54 +19,63 @@ class _LoginPageState extends State<LoginPage> {
   final AuthService authService = AuthService();
   final BiometricService biometricService = BiometricService();
 
-  Future<void> loginManual() async {
-    final username = usernameController.text.trim();
-    final password = passwordController.text.trim();
+Future<void> loginManual() async {
+  final username = usernameController.text.trim();
+  final password = passwordController.text.trim();
 
-    if (username.isEmpty || password.isEmpty) {
-      showMessage('Username dan password wajib diisi');
-      return;
-    }
-
-    final success = await authService.login(username, password);
-
-    if (!mounted) return;
-
-    if (success) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainPage()),
-      );
-    } else {
-      showMessage('Username atau password salah');
-    }
+  if (username.isEmpty || password.isEmpty) {
+    showMessage('Username dan password wajib diisi');
+    return;
   }
 
-  Future<void> loginFingerprint() async {
-    final success = await biometricService.scanFingerprint();
+  final success = await authService.login(username, password);
 
-    if (!mounted) return;
+  if (!mounted) return;
 
-    if (success) {
-      await authService.loginWithFingerprintSession();
+  if (success) {
 
-      if (!mounted) return;
+    // NOTIF LOGIN
+    await NotificationService.instance
+        .showLoginNotification('ayo mainkan game keseimbangan dan kumpulkan score');
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainPage()),
-      );
-    } else {
-      showMessage('Fingerprint gagal atau tidak tersedia');
-    }
-  }
-
-  void goToRegister() {
-    Navigator.push(
+    Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const RegisterPage()),
+      MaterialPageRoute(builder: (_) => const MainPage()),
     );
+  } else {
+    showMessage('Username atau password salah');
   }
+}
+
+Future<void> loginFingerprint() async {
+  final success = await biometricService.scanFingerprint();
+
+  if (!mounted) return;
+
+  if (success) {
+    await authService.loginWithFingerprintSession();
+
+    // NOTIF LOGIN FINGERPRINT
+    await NotificationService.instance
+        .showLoginNotification('ayo mainkan game keseimbangan dan kumpulkan score');
+
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainPage()),
+    );
+  } else {
+    showMessage('Fingerprint gagal atau tidak tersedia');
+  }
+}
+
+void goToRegister() {
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const RegisterPage()),
+  );
+}
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

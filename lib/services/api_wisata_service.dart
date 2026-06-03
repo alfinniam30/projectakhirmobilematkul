@@ -15,7 +15,7 @@ class ApiWisataService {
       '&kinds=interesting_places,cultural,historic,natural,architecture'
       '&rate=2'
       '&format=json'
-      '&limit=80'
+      '&limit=1000'
       '&apikey=$apiKey',
     );
 

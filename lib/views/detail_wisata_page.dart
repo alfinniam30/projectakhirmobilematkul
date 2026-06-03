@@ -36,6 +36,7 @@ class _DetailWisataPageState extends State<DetailWisataPage> {
     'parangtritis': 'assets/parangtritis.jpg',
     'hutan': 'assets/hutan.jpg',
     'gembira': 'assets/gembira.jpg',
+    'taman sari': 'assets/tamansari.jpg',
   };
 
   @override

@@ -62,4 +62,48 @@ class NotificationService {
       details,
     );
   }
+
+  Future<void> showLoginNotification(String username) async {
+  const AndroidNotificationDetails androidDetails =
+      AndroidNotificationDetails(
+    'login_channel',
+    'Login Notification',
+    channelDescription: 'Notifikasi login pengguna',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  const NotificationDetails details = NotificationDetails(
+    android: androidDetails,
+  );
+
+  await notificationsPlugin.show(
+    3,
+    'Login Berhasil',
+    'Selamat datang kembali, $username!',
+    details,
+  );
+}
+
+  Future<void> showLogoutNotification(String message) async {
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+      'logout_channel',
+      'Logout Notification',
+      channelDescription: 'Notifikasi logout pengguna',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+
+    const NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+    );
+
+    await notificationsPlugin.show(
+      4,
+      'Logout Berhasil',
+      message,
+      details,
+    );
+  }
 }
